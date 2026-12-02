@@ -4,6 +4,8 @@
 
 ## 自动回归
 
+2026-12-02 Mac 更新：90 项 Python 回归通过，4 项显式外部集成测试未选入。新增带双引号、换行及回车的原文引文 schema 兼容测试；原文引用仍由保存前的逐字匹配校验约束。
+
 ```sh
 python -m pytest -q -m 'not integration'
 node --test tests/browser_extension.test.cjs

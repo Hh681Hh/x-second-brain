@@ -71,6 +71,19 @@ def test_strict_schema_keeps_grounding_enum_and_no_mutation():
     assert original['required']==['quote'] and 'default' in original['properties']['note']
 
 
+@pytest.mark.parametrize('quote', ['设备编号是 "0017"，不要隐式转换。', '第一行原文\n第二行原文', '第一行原文\r第二行原文'])
+def test_codex_schema_accepts_source_literals_without_rewriting_source(quote):
+    original = {'type':'object','properties':{'evidence':{'anyOf':[
+        {'type':'object','properties':{'chunk_id':{'type':'string','const':'real-chunk'},
+                                     'quote':{'type':'string','enum':[quote]}},
+         'required':['chunk_id','quote']}]}}}
+    adapted = strict_schema(original)
+    evidence = adapted['properties']['evidence']['anyOf'][0]['properties']
+    assert evidence['chunk_id']['const'] == 'real-chunk'
+    assert evidence['quote'] == {'type':'string'}
+    assert original['properties']['evidence']['anyOf'][0]['properties']['quote']['enum'] == [quote]
+
+
 def test_background_stop_refuses_unverified_pid(tmp_path,monkeypatch):
     (tmp_path/'agent-process.json').write_text(json.dumps({'pid':123,'project':str(ROOT)}),encoding='utf-8')
     monkeypatch.setattr(agent_cli,'running',lambda settings:{'pid':456,'headless':True})
